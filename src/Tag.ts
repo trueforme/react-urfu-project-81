@@ -1,6 +1,17 @@
 const voidTags = new Set([
-  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
-  'link', 'meta', 'source', 'track', 'wbr',
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'source',
+  'track',
+  'wbr',
 ]);
 
 type Attributes = Readonly<Record<string, string | number>>;
@@ -22,8 +33,9 @@ export default class Tag {
   ) {}
 
   toString(): string {
-    const attributes = Object.entries(this.attributes)
-      .map(([name, value]) => `${name}="${escapeAttribute(value)}"`);
+    const attributes = Object.entries(this.attributes).map(
+      ([name, value]) => `${name}="${escapeAttribute(value)}"`,
+    );
     const openingTag = `<${[this.name, ...attributes].join(' ')}>`;
 
     return voidTags.has(this.name.toLowerCase())

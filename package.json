@@ -11,10 +11,17 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && node --test",
+    "lint": "oxlint src test vitest.config.ts && oxfmt --check src test vitest.config.ts",
+    "format": "oxfmt src test vitest.config.ts",
+    "test": "vitest run",
+    "test-coverage": "vitest run --coverage",
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }
