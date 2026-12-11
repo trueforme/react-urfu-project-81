@@ -28,7 +28,6 @@ export default class Tag {
   constructor(
     private readonly name: string,
     private readonly attributes: Attributes = {},
-    // This is HTML, not plain text: it can contain already-rendered child tags.
     private readonly innerHtml = '',
   ) {}
 

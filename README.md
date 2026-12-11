@@ -23,12 +23,12 @@ make install
 ## Проверки
 
 ```bash
-make lint          # линтер и проверка форматирования
-make test          # тесты Vitest
-make test-coverage # тесты с минимальным покрытием 80%
+make lint
+make test
+make test-coverage
 ```
 
-HTML-отчёт о покрытии сохраняется в `coverage/index.html`.
+Минимальное покрытие — 80%. HTML-отчёт сохраняется в `coverage/index.html`.
 
 ## Использование
 
