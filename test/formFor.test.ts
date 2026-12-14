@@ -34,6 +34,7 @@ test('renders text inputs and textareas in the order they were added', () => {
   const html = HexletCode.formFor(template, {}, (form) => {
     form.input('name');
     form.input('job', { as: 'textarea' });
+    form.submit();
   });
 
   expect(html).toBe(expected.trimEnd());
@@ -45,7 +46,7 @@ test('adds custom attributes to a text input', () => {
   });
 
   expect(html).toBe(
-    '<form action="#" method="post"><input name="name" type="text" value="rob" class="user-input"></form>',
+    '<form action="#" method="post"><label for="name">Name</label><input name="name" type="text" value="rob" class="user-input"></form>',
   );
 });
 
@@ -55,8 +56,34 @@ test('overrides textarea defaults and treats the template value as text', () => 
   });
 
   expect(html).toBe(
-    '<form action="#" method="post"><textarea cols="50" rows="50" name="job">R&amp;D &lt;ops&gt;</textarea></form>',
+    '<form action="#" method="post"><label for="job">Job</label><textarea cols="50" rows="50" name="job">R&amp;D &lt;ops&gt;</textarea></form>',
   );
+});
+
+test('customizes the label without changing the input attributes', () => {
+  const html = HexletCode.formFor(template, {}, (form) => {
+    form.input('job', { label: 'Profession & role', labelHtml: { class: 'label-lg' } });
+  });
+
+  expect(html).toBe(
+    '<form action="#" method="post"><label for="job" class="label-lg">Profession &amp; role</label><input name="job" type="text" value="hexlet"></form>',
+  );
+});
+
+test('points the label to the supplied input id', () => {
+  const html = HexletCode.formFor(template, {}, (form) => {
+    form.input('name', { id: 'user-name' });
+  });
+
+  expect(html).toBe(
+    '<form action="#" method="post"><label for="user-name">Name</label><input name="name" type="text" value="rob" id="user-name"></form>',
+  );
+});
+
+test('uses custom text for the submit button', () => {
+  const html = HexletCode.formFor(template, {}, (form) => form.submit('Wow'));
+
+  expect(html).toBe('<form action="#" method="post"><input type="submit" value="Wow"></form>');
 });
 
 test.each(['age', 'toString'])('rejects a field absent from the template: %s', (field) => {

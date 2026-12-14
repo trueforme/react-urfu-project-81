@@ -1,33 +1,58 @@
-import Tag from './Tag.js';
+type AttributeValue = string | number;
+type Attributes = Readonly<Record<string, AttributeValue>>;
 
-type InputOptions = Readonly<Record<string, string | number>> & {
+type InputOptions = {
   as?: 'input' | 'textarea';
+  label?: string;
+  labelHtml?: Attributes;
+  [key: string]: AttributeValue | Attributes | undefined;
 };
 
-function escapeText(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-}
+export type FormControl =
+  | {
+      kind: 'field';
+      as: 'input' | 'textarea';
+      name: string;
+      value: string;
+      attributes: Attributes;
+      label: string;
+      labelHtml: Attributes;
+    }
+  | { kind: 'submit'; value: string };
 
 export default class FormBuilder {
-  #fields: Tag[] = [];
+  #controls: FormControl[] = [];
 
   constructor(private readonly template: object) {}
 
-  input(name: string, { as = 'input', ...attributes }: InputOptions = {}): void {
+  input(
+    name: string,
+    {
+      as = 'input',
+      label = name.charAt(0).toUpperCase() + name.slice(1),
+      labelHtml = {},
+      ...options
+    }: InputOptions = {},
+  ): void {
     if (!Object.hasOwn(this.template, name)) {
       throw new Error(`Field '${name}' does not exist in the template.`);
     }
 
     const value = String((this.template as Record<string, unknown>)[name] ?? '');
-    const field =
-      as === 'textarea'
-        ? new Tag('textarea', { cols: 20, rows: 40, name, ...attributes }, escapeText(value))
-        : new Tag('input', { name, type: 'text', value, ...attributes });
-
-    this.#fields.push(field);
+    const attributes = Object.fromEntries(
+      Object.entries(options).filter((entry): entry is [string, AttributeValue] => {
+        const [, attributeValue] = entry;
+        return typeof attributeValue === 'string' || typeof attributeValue === 'number';
+      }),
+    );
+    this.#controls.push({ kind: 'field', as, name, value, attributes, label, labelHtml });
   }
 
-  render(): string {
-    return this.#fields.map((field) => field.toString()).join('');
+  submit(value = 'Save'): void {
+    this.#controls.push({ kind: 'submit', value });
+  }
+
+  get controls(): readonly FormControl[] {
+    return this.#controls;
   }
 }
