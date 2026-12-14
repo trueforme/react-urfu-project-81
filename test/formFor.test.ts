@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, vi } from 'vitest';
 import HexletCode from '../src/index.js';
 
@@ -23,4 +24,43 @@ test('calls the form configuration callback once', () => {
   const configure = vi.fn<() => void>();
   HexletCode.formFor(template, {}, configure);
   expect(configure).toHaveBeenCalledTimes(1);
+});
+
+test('renders text inputs and textareas in the order they were added', () => {
+  const expected = readFileSync(
+    new URL('./__fixtures__/form-with-fields.html', import.meta.url),
+    'utf8',
+  );
+  const html = HexletCode.formFor(template, {}, (form) => {
+    form.input('name');
+    form.input('job', { as: 'textarea' });
+  });
+
+  expect(html).toBe(expected.trimEnd());
+});
+
+test('adds custom attributes to a text input', () => {
+  const html = HexletCode.formFor(template, {}, (form) => {
+    form.input('name', { class: 'user-input' });
+  });
+
+  expect(html).toBe(
+    '<form action="#" method="post"><input name="name" type="text" value="rob" class="user-input"></form>',
+  );
+});
+
+test('overrides textarea defaults and treats the template value as text', () => {
+  const html = HexletCode.formFor({ job: 'R&D <ops>' }, {}, (form) => {
+    form.input('job', { as: 'textarea', rows: 50, cols: 50 });
+  });
+
+  expect(html).toBe(
+    '<form action="#" method="post"><textarea cols="50" rows="50" name="job">R&amp;D &lt;ops&gt;</textarea></form>',
+  );
+});
+
+test.each(['age', 'toString'])('rejects a field absent from the template: %s', (field) => {
+  expect(() => HexletCode.formFor(template, {}, (form) => form.input(field))).toThrow(
+    `Field '${field}' does not exist in the template.`,
+  );
 });
