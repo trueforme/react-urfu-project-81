@@ -93,8 +93,8 @@ test('keeps the label attributes supplied when each field was added', () => {
   expect(html).toContain('<textarea cols="20" rows="50" name="job">');
 });
 
-test('preserves a leading newline in textarea text after HTML parsing', () => {
-  const html = HexletCode.formFor({ job: '\nhello & <world>' }, {}, (form) => {
+test.each(['\n', '\r\n', '\r'])('preserves a leading line break %j in textarea text', (eol) => {
+  const html = HexletCode.formFor({ job: `${eol}hello & <world>` }, {}, (form) => {
     form.input('job', { as: 'textarea' });
   });
 

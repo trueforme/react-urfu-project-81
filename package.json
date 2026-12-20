@@ -3,13 +3,20 @@
   "version": "1.0.0",
   "description": "HTML form generator",
   "type": "module",
-  "main": "./src/index.ts",
+  "main": "./dist/index.js",
+  "exports": {
+    "types": "./src/index.ts",
+    "development": "./src/index.ts",
+    "default": "./dist/index.js"
+  },
   "types": "./src/index.ts",
   "files": [
+    "dist",
     "src"
   ],
   "scripts": {
     "build": "tsc",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src test vitest.config.ts && oxfmt --check src test vitest.config.ts",
     "format": "oxfmt src test vitest.config.ts",

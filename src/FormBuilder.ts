@@ -8,7 +8,7 @@ type FieldOptions = {
 
 type InputOptions<T extends object> = T &
   FieldOptions &
-  Record<Exclude<keyof T, keyof FieldOptions>, AttributeValue>;
+  Partial<Record<Exclude<keyof T, keyof FieldOptions>, AttributeValue>>;
 
 export type FormControl =
   | {

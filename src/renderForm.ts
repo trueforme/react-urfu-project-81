@@ -6,8 +6,8 @@ function escapeText(value: string): string {
 }
 
 function textareaContent(value: string): string {
-  const text = escapeText(value);
-  return value.startsWith('\n') ? `\n${text}` : text;
+  const text = escapeText(value.replace(/^\r\n?/, '\n'));
+  return text.startsWith('\n') ? `\n${text}` : text;
 }
 
 function renderControl(control: FormControl): string {
