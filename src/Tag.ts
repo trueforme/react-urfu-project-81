@@ -1,3 +1,5 @@
+import type { Attributes, AttributeValue } from './attributes.js';
+
 const voidTags = new Set([
   'area',
   'base',
@@ -14,9 +16,7 @@ const voidTags = new Set([
   'wbr',
 ]);
 
-type Attributes = Readonly<Record<string, string | number>>;
-
-function escapeAttribute(value: string | number): string {
+function escapeAttribute(value: AttributeValue): string {
   return String(value)
     .replaceAll('&', '&amp;')
     .replaceAll('"', '&quot;')

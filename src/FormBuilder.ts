@@ -1,12 +1,14 @@
-type AttributeValue = string | number;
-type Attributes = Readonly<Record<string, AttributeValue>>;
+import { snapshotAttributes, type Attributes, type AttributeValue } from './attributes.js';
 
-type InputOptions = {
+type FieldOptions = {
   as?: 'input' | 'textarea';
   label?: string;
   labelHtml?: Attributes;
-  [key: string]: AttributeValue | Attributes | undefined;
 };
+
+type InputOptions<T extends object> = T &
+  FieldOptions &
+  Record<Exclude<keyof T, keyof FieldOptions>, AttributeValue>;
 
 export type FormControl =
   | {
@@ -21,38 +23,42 @@ export type FormControl =
   | { kind: 'submit'; value: string };
 
 export default class FormBuilder {
-  #controls: FormControl[] = [];
+  #controls: readonly Readonly<FormControl>[] = Object.freeze([]);
 
   constructor(private readonly template: object) {}
 
-  input(
-    name: string,
-    {
+  input<T extends object>(name: string, options?: InputOptions<T>): void {
+    const {
       as = 'input',
       label = name.charAt(0).toUpperCase() + name.slice(1),
       labelHtml = {},
-      ...options
-    }: InputOptions = {},
-  ): void {
+      ...html
+    }: FieldOptions = options ?? {};
     if (!Object.hasOwn(this.template, name)) {
       throw new Error(`Field '${name}' does not exist in the template.`);
     }
 
     const value = String((this.template as Record<string, unknown>)[name] ?? '');
-    const attributes = Object.fromEntries(
-      Object.entries(options).filter((entry): entry is [string, AttributeValue] => {
-        const [, attributeValue] = entry;
-        return typeof attributeValue === 'string' || typeof attributeValue === 'number';
-      }),
-    );
-    this.#controls.push({ kind: 'field', as, name, value, attributes, label, labelHtml });
+    this.add({
+      kind: 'field',
+      as,
+      name,
+      value,
+      attributes: snapshotAttributes(html),
+      label,
+      labelHtml: snapshotAttributes(labelHtml),
+    });
   }
 
   submit(value = 'Save'): void {
-    this.#controls.push({ kind: 'submit', value });
+    this.add({ kind: 'submit', value });
   }
 
-  get controls(): readonly FormControl[] {
+  private add(control: FormControl): void {
+    this.#controls = Object.freeze([...this.#controls, Object.freeze(control)]);
+  }
+
+  get controls(): readonly Readonly<FormControl>[] {
     return this.#controls;
   }
 }

@@ -1,71 +1,37 @@
-# Генератор форм на Typescript
+# Генератор форм
 
 [![CI](https://github.com/trueforme/react-urfu-project-81/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/trueforme/react-urfu-project-81/actions/workflows/ci.yml)
-[![hexlet-check](https://github.com/trueforme/react-urfu-project-81/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/trueforme/react-urfu-project-81/actions)
+[![hexlet-check](https://github.com/trueforme/react-urfu-project-81/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/trueforme/react-urfu-project-81/actions/workflows/hexlet-check.yml)
 
-Библиотека, с помощью которой удобно создавать формы в шаблонах сайтов. Она заметно сокращает код описания формы за счет автоматической обработки ошибок и различных контролов.
+`@hexlet/code` — библиотека на TypeScript. Метод `formFor()` берёт значения полей из объекта и возвращает HTML-форму в виде строки.
 
-Учебный проект Хекслета: https://ru.hexlet.io/
-Как это должно работать: https://files.hexlet.app/a/100lcl
+Учебный проект [Хекслета](https://ru.hexlet.io/). [Как это должно работать](https://files.hexlet.app/a/100lcl).
 
-## Стек
+## Проверка
 
-- TypeScript
-
-## Установка
+В корне репозитория выполните те же команды, что и в CI (Node.js 22, npm и Make):
 
 ```bash
-git clone https://github.com/trueforme/react-urfu-project-81.git
-cd react-urfu-project-81
 make install
-```
-
-## Проверки
-
-```bash
 make lint
-make test
+npm run typecheck
 make test-coverage
 ```
 
-Минимальное покрытие — 80%. HTML-отчёт сохраняется в `coverage/index.html`.
+`make test-coverage` запускает тесты с порогом покрытия 80%. Отчёт — `coverage/index.html`. Для сборки пакета выполните `npm run build`.
+
+Чтобы автопроверка Хекслета работала, не удаляйте и не переименовывайте `.github/workflows/hexlet-check.yml` и сам репозиторий.
 
 ## Использование
 
-Соберите пакет командой `npm run build`. Пример импорта из пакета:
+Пример в проекте, где `@hexlet/code` установлен как локальная зависимость:
 
 ```js
 import HexletCode from '@hexlet/code';
 
-const template = { name: 'rob', job: 'hexlet' };
-const html = HexletCode.formFor(template, { url: '/users' }, (form) => {
-  form.input('name', { id: 'name', class: 'user-input' });
-  form.input('job', { id: 'job', as: 'textarea', rows: 5, label: 'Profession' });
+const html = HexletCode.formFor({ name: 'rob', job: 'hexlet' }, { url: '/users' }, (form) => {
+  form.input('name');
+  form.input('job', { as: 'textarea', label: 'Profession' });
   form.submit();
 });
-
-console.log(html);
 ```
-
-```html
-<form action="/users" method="post">
-  <label for="name">Name</label>
-  <input name="name" type="text" value="rob" id="name" class="user-input">
-  <label for="job">Profession</label>
-  <textarea cols="20" rows="5" name="job" id="job">hexlet</textarea>
-  <input type="submit" value="Save">
-</form>
-```
-
----
-
-<details>
-<summary>Автоматические тесты Хекслета</summary>
-
-Тесты запускаются на каждый коммит. За запуск отвечает файл `.github/workflows/hexlet-check.yml` — не удаляйте и не переименовывайте ни его, ни репозиторий.
-
-</details>
-
-## О Хекслете
-
-[Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.

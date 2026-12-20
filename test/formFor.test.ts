@@ -80,6 +80,36 @@ test('points the label to the supplied input id', () => {
   );
 });
 
+test('keeps the label attributes supplied when each field was added', () => {
+  const labelHtml = { class: 'first' };
+  const html = HexletCode.formFor(template, {}, (form) => {
+    form.input('name', { labelHtml });
+    labelHtml.class = 'second';
+    form.input('job', { as: 'textarea', rows: 50, labelHtml });
+  });
+
+  expect(html).toContain('<label for="name" class="first">Name</label>');
+  expect(html).toContain('<label for="job" class="second">Job</label>');
+  expect(html).toContain('<textarea cols="20" rows="50" name="job">');
+});
+
+test('preserves a leading newline in textarea text after HTML parsing', () => {
+  const html = HexletCode.formFor({ job: '\nhello & <world>' }, {}, (form) => {
+    form.input('job', { as: 'textarea' });
+  });
+
+  expect(html).toContain(
+    '<textarea cols="20" rows="40" name="job">\n\nhello &amp; &lt;world&gt;</textarea>',
+  );
+});
+
+test('rejects object-valued HTML attributes at runtime', () => {
+  const options = JSON.parse('{"class":{"size":"large"}}');
+  expect(() => HexletCode.formFor(template, {}, (form) => form.input('job', options))).toThrow(
+    TypeError,
+  );
+});
+
 test('uses custom text for the submit button', () => {
   const html = HexletCode.formFor(template, {}, (form) => form.submit('Wow'));
 
