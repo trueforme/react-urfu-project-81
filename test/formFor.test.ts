@@ -5,18 +5,18 @@ import HexletCode from '../src/index.js';
 const template = { name: 'rob', job: 'hexlet', gender: 'm' };
 
 test('renders an empty form with the default action and method', () => {
-  expect(HexletCode.formFor(template, {}, vi.fn())).toBe('<form action="#" method="post"></form>');
+  expect(HexletCode.formFor(template, {}, vi.fn())).toBe('<form method="post" action="#"></form>');
 });
 
 test('uses the given URL as the form action', () => {
   expect(HexletCode.formFor(template, { url: '/users' }, vi.fn())).toBe(
-    '<form action="/users" method="post"></form>',
+    '<form method="post" action="/users"></form>',
   );
 });
 
 test('uses the given HTTP method', () => {
   expect(HexletCode.formFor(template, { method: 'get' }, vi.fn())).toBe(
-    '<form action="#" method="get"></form>',
+    '<form method="get" action="#"></form>',
   );
 });
 
@@ -46,7 +46,7 @@ test('adds custom attributes to a text input', () => {
   });
 
   expect(html).toBe(
-    '<form action="#" method="post"><label for="name">Name</label><input name="name" type="text" value="rob" class="user-input"></form>',
+    '<form method="post" action="#"><label for="name">Name</label><input name="name" type="text" value="rob" class="user-input"></form>',
   );
 });
 
@@ -56,7 +56,7 @@ test('overrides textarea defaults and treats the template value as text', () => 
   });
 
   expect(html).toBe(
-    '<form action="#" method="post"><label for="job">Job</label><textarea cols="50" rows="50" name="job">R&amp;D &lt;ops&gt;</textarea></form>',
+    '<form method="post" action="#"><label for="job">Job</label><textarea cols="50" rows="50" name="job">R&amp;D &lt;ops&gt;</textarea></form>',
   );
 });
 
@@ -66,7 +66,7 @@ test('customizes the label without changing the input attributes', () => {
   });
 
   expect(html).toBe(
-    '<form action="#" method="post"><label for="job" class="label-lg">Profession &amp; role</label><input name="job" type="text" value="hexlet"></form>',
+    '<form method="post" action="#"><label for="job" class="label-lg">Profession &amp; role</label><input name="job" type="text" value="hexlet"></form>',
   );
 });
 
@@ -76,7 +76,7 @@ test('points the label to the supplied input id', () => {
   });
 
   expect(html).toBe(
-    '<form action="#" method="post"><label for="user-name">Name</label><input name="name" type="text" value="rob" id="user-name"></form>',
+    '<form method="post" action="#"><label for="user-name">Name</label><input name="name" type="text" value="rob" id="user-name"></form>',
   );
 });
 
@@ -113,7 +113,7 @@ test('rejects object-valued HTML attributes at runtime', () => {
 test('uses custom text for the submit button', () => {
   const html = HexletCode.formFor(template, {}, (form) => form.submit('Wow'));
 
-  expect(html).toBe('<form action="#" method="post"><input type="submit" value="Wow"></form>');
+  expect(html).toBe('<form method="post" action="#"><input type="submit" value="Wow"></form>');
 });
 
 test.each(['age', 'toString'])('rejects a field absent from the template: %s', (field) => {

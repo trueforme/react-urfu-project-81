@@ -30,5 +30,5 @@ export default function renderForm(
   method: string,
   controls: readonly FormControl[],
 ): string {
-  return new Tag('form', { action, method }, controls.map(renderControl).join('')).toString();
+  return new Tag('form', { method, action }, controls.map(renderControl).join('')).toString();
 }
